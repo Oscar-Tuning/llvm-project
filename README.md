@@ -1,44 +1,59 @@
-# The LLVM Compiler Infrastructure
+# LLVM Project Local Build Notes
 
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/llvm/llvm-project/badge)](https://securityscorecards.dev/viewer/?uri=github.com/llvm/llvm-project)
-[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/8273/badge)](https://www.bestpractices.dev/projects/8273)
-[![libc++](https://github.com/llvm/llvm-project/actions/workflows/libcxx-build-and-test.yaml/badge.svg?branch=main&event=schedule)](https://github.com/llvm/llvm-project/actions/workflows/libcxx-build-and-test.yaml?query=event%3Aschedule)
+这个仓库是本地使用的 `llvm-project` 源码树，当前主要关注以下组件的构建：
 
-Welcome to the LLVM project!
+- `llvm`
+- `clang`
+- `clang-tools-extra`
 
-This repository contains the source code for LLVM, a toolkit for the
-construction of highly optimized compilers, optimizers, and run-time
-environments.
+仓库内提供了一个统一构建脚本 [build.sh](build.sh)，用于快速完成配置、编译，以及按需安装。
 
-The LLVM project has multiple components. The core of the project is
-itself called "LLVM". This contains all of the tools, libraries, and header
-files needed to process intermediate representations and convert them into
-object files. Tools include an assembler, disassembler, bitcode analyzer, and
-bitcode optimizer.
+## Build Script Defaults
 
-C-like languages use the [Clang](https://clang.llvm.org/) frontend. This
-component compiles C, C++, Objective-C, and Objective-C++ code into LLVM bitcode
--- and from there into object files, using LLVM.
+`build.sh` 当前固定使用以下工具链：
 
-Other components include:
-the [libc++ C++ standard library](https://libcxx.llvm.org),
-the [LLD linker](https://lld.llvm.org), and more.
+- Build generator: `ninja`
+- C compiler: `clang-14`
+- C++ compiler: `clang++-14`
+- Linker: `ld.lld`
 
-## Getting the Source Code and Building LLVM
+默认路径：
 
-Consult the
-[Getting Started with LLVM](https://llvm.org/docs/GettingStarted.html#getting-the-source-code-and-building-llvm)
-page for information on building and running LLVM.
+- Source dir: `llvm`
+- Build dir: `build`
+- Install dir: `../llvm-install`
 
-For information on how to contribute to the LLVM project, please take a look at
-the [Contributing to LLVM](https://llvm.org/docs/Contributing.html) guide.
+默认行为：
 
-## Getting in touch
+- 默认只构建，不安装
+- 只有显式传入 `-i` 或 `--install` 时才执行安装
+- 默认构建类型为 `Release`
+- 默认只构建本机目标：`LLVM_TARGETS_TO_BUILD=Native`
+- 默认关闭 tests/examples/benchmarks
 
-Join the [LLVM Discourse forums](https://discourse.llvm.org/), [Discord
-chat](https://discord.gg/xS7Z362),
-[LLVM Office Hours](https://llvm.org/docs/GettingInvolved.html#office-hours) or
-[Regular sync-ups](https://llvm.org/docs/GettingInvolved.html#online-sync-ups).
+## Prerequisites
 
-The LLVM project has adopted a [code of conduct](https://llvm.org/docs/CodeOfConduct.html) for
-participants to all modes of communication within the project.
+运行脚本前，需要确保以下命令可用：
+
+```bash
+ninja
+clang-14
+clang++-14
+ld.lld
+cmake
+```
+
+如果缺少其中任意一个，脚本会直接报错退出。
+
+## Common Commands
+```bash
+./build.sh --clean -j "$(nproc)" 
+```
+
+## Help
+
+查看脚本帮助：
+
+```bash
+./build.sh -h
+```
